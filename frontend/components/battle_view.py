@@ -251,3 +251,149 @@ def render_battle_intelligence(backend_url: str, status_data: dict | None) -> No
                     st.rerun()
         except httpx.HTTPError as exc:
             st.error(f"Failed to save corrections: {exc}")
+
+    # ------------------------------------------------------------------
+    # Phase 4: Multi-Agent AI War Council
+    # ------------------------------------------------------------------
+    st.divider()
+    st.markdown('<div class="war-accent">Feature 2 · Multi-Agent AI War Council (LangGraph)</div>', unsafe_allow_html=True)
+    st.subheader("War Council Strategy Debate")
+
+    c_cap, c_strat, c_btn = st.columns([1, 2, 1])
+    army_capacity = c_cap.number_input("Army Capacity", min_value=100, max_value=400, value=300, step=10)
+    pref_options = ["Auto (Personalised)", "Queen Charge Hybrid", "Zap Lalo", "Electro Dragon Spam"]
+    pref_pick = c_strat.selectbox("Preferred Strategy (Optional)", options=pref_options)
+    preferred_strategy = None if pref_pick == "Auto (Personalised)" else pref_pick
+
+    if c_btn.button("LAUNCH WAR COUNCIL", type="primary"):
+        with st.spinner("Running Scout → Strategist → Critic → Revision → Chief Reviewer..."):
+            try:
+                with httpx.Client(timeout=30.0) as client:
+                    gen_resp = client.post(
+                        f"{backend_url}/api/battle/generate-plan",
+                        json={
+                            "base_id": active_base_id,
+                            "player_id": "demo_player_01",
+                            "preferred_strategy": preferred_strategy,
+                            "army_capacity": int(army_capacity),
+                        },
+                    )
+                    if gen_resp.status_code >= 400:
+                        st.error(f"War Council failed: {gen_resp.json().get('detail', gen_resp.text)}")
+                    else:
+                        session_payload = gen_resp.json()
+                        st.session_state["current_session_id"] = session_payload["session_id"]
+                        st.success(f"War Council completed session `{session_payload['session_id']}`!")
+                        st.rerun()
+            except httpx.HTTPError as exc:
+                st.error(f"Request error: {exc}")
+
+    # Load active or latest session for this base
+    active_session_id = st.session_state.get("current_session_id")
+    session_data = None
+    if active_session_id:
+        try:
+            with httpx.Client(timeout=5.0) as client:
+                s_resp = client.get(f"{backend_url}/api/battle/{active_session_id}")
+                if s_resp.status_code == 200:
+                    session_data = s_resp.json()
+        except httpx.HTTPError:
+            session_data = None
+
+    if not session_data or not session_data.get("plan"):
+        st.caption("Click **LAUNCH WAR COUNCIL** to run the 4-agent strategy debate on this base.")
+        return
+
+    plan = session_data["plan"]
+    events = session_data.get("events", [])
+    final_rec = plan["final_recommendation"]
+
+    st.caption(
+        f"Session `{session_data['session_id']}` · Status: **{plan['approval_status'].upper()}** · "
+        f"Mode: **{plan['source_mode'].upper()}**"
+    )
+
+    tab_debate, tab_briefing, tab_events = st.tabs(["Agent Debate", "Final Attack Plan", "Live Agent Events"])
+
+    with tab_debate:
+        d1, d2, d3 = st.columns(3)
+        with d1:
+            init_p = plan["initial_proposal"]
+            st.markdown("**1. Strategist Initial Proposal**")
+            st.markdown(f"- **Strategy:** {init_p['strategy_name']}")
+            st.markdown(f"- **Entry:** {init_p['entry_point']}")
+            st.caption(init_p["reasoning_summary"])
+        with d2:
+            st.markdown(f"**2. Critic Objections ({len(plan['critic_objections'])})**")
+            if plan["critic_objections"]:
+                for obj in plan["critic_objections"]:
+                    st.warning(f"[{obj['severity'].upper()}] {obj['issue']}\n\nFix: {obj['suggested_fix']}")
+            else:
+                st.success("No objections raised.")
+        with d3:
+            rev_p = plan.get("revised_proposal")
+            st.markdown("**3. Revised / Chief Reviewer Decision**")
+            st.markdown(f"- **Final Strategy:** {final_rec['strategy_name']}")
+            st.markdown(f"- **Entry:** {final_rec['entry_point']}")
+            st.info(plan.get("decision_explanation", ""))
+            if rev_p:
+                st.caption(rev_p["reasoning_summary"])
+
+    with tab_briefing:
+        b1, b2 = st.columns(2)
+        with b1:
+            st.markdown("**Recommended Army Composition**")
+            st.json(final_rec["army_composition"])
+            st.markdown("**Spells**")
+            st.json(final_rec["spells"])
+        with b2:
+            st.markdown("**Execution Steps (Manual In-Game)**")
+            for step in final_rec["execution_steps"]:
+                st.markdown(f"- {step}")
+            if plan.get("unresolved_risks"):
+                st.markdown("**Unresolved Risks**")
+                for r in plan["unresolved_risks"]:
+                    st.markdown(f"- ⚠️ {r}")
+
+    with tab_events:
+        if events:
+            evt_rows = [
+                {
+                    "Agent": e["agent"],
+                    "Status": e["status"],
+                    "Summary": e["summary"],
+                    "Time": e["timestamp"],
+                }
+                for e in events
+            ]
+            st.dataframe(evt_rows, width="stretch", hide_index=True)
+        else:
+            st.caption("No events recorded.")
+
+    st.markdown("**Human Commander Controls** *(Approves recommendation only — manual gameplay required)*")
+    hc1, hc2, hc3, hc4, hc5 = st.columns(5)
+    with hc1:
+        if st.button("Approve Plan"):
+            with httpx.Client(timeout=5.0) as client:
+                client.post(f"{backend_url}/api/battle/{session_data['session_id']}/approve")
+            st.rerun()
+    with hc2:
+        if st.button("Request Revision"):
+            with httpx.Client(timeout=5.0) as client:
+                client.post(f"{backend_url}/api/battle/{session_data['session_id']}/revise", json={"notes": "Reinforce funnel & spell timing."})
+            st.rerun()
+    with hc3:
+        if st.button("Reject Plan"):
+            with httpx.Client(timeout=5.0) as client:
+                client.post(f"{backend_url}/api/battle/{session_data['session_id']}/reject")
+            st.rerun()
+    with hc4:
+        if st.button("Pause Workflow"):
+            with httpx.Client(timeout=5.0) as client:
+                client.post(f"{backend_url}/api/agents/{session_data['session_id']}/pause")
+            st.rerun()
+    with hc5:
+        if st.button("Resume Workflow"):
+            with httpx.Client(timeout=5.0) as client:
+                client.post(f"{backend_url}/api/agents/{session_data['session_id']}/resume")
+            st.rerun()

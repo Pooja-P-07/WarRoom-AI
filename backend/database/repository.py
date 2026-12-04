@@ -327,6 +327,18 @@ def get_attack_plan_by_session(db: Session, session_id: str) -> Optional[FinalAt
     )
 
 
+def list_attack_plans(db: Session, limit: int = 20) -> list[FinalAttackPlan]:
+    records = list(
+        db.scalars(select(AttackPlanRecord).order_by(desc(AttackPlanRecord.created_at)).limit(limit)).all()
+    )
+    plans = []
+    for r in records:
+        loaded = get_attack_plan_by_session(db, r.session_id)
+        if loaded is not None:
+            plans.append(loaded)
+    return plans
+
+
 def add_agent_event(db: Session, event: AgentEvent) -> AgentEventRecord:
     existing = db.get(AgentEventRecord, event.event_id)
     if existing is not None:
