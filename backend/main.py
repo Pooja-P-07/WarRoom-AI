@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session
 
+from backend.api.battle import router as battle_router
 from backend.api.player import router as player_router
 from backend.config import get_settings
 from backend.database.connection import SessionLocal, engine, get_db, init_db
@@ -47,6 +48,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(player_router)
+app.include_router(battle_router)
 
 
 @app.get("/health", response_model=HealthResponse, tags=["System"])
@@ -75,7 +77,7 @@ def system_status(db: Session = Depends(get_db)) -> SystemStatusResponse:
     active_sessions = db.query(AttackPlanRecord).count()
 
     return SystemStatusResponse(
-        phase="Phase 2 — Database & Contracts",
+        phase="Phase 3 — Enemy Base Intelligence",
         demo_mode=settings.demo_mode,
         llm_configured=settings.llm_configured,
         coc_api_configured=settings.coc_api_configured,

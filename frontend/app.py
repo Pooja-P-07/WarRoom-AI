@@ -5,6 +5,7 @@ import httpx
 import streamlit as st
 from dotenv import load_dotenv
 
+from frontend.components.battle_view import render_battle_intelligence
 from frontend.components.sidebar import render_sidebar
 
 load_dotenv()
@@ -171,6 +172,9 @@ if active_page == "War Room Overview":
                 """,
                 unsafe_allow_html=True,
             )
+
+elif active_page == "Battle Intelligence":
+    render_battle_intelligence(BACKEND_URL, status_data)
 
 elif active_page == "Player Intelligence":
     if profile_data:

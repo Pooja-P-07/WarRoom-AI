@@ -1,0 +1,83 @@
+{
+  "sample_bases": {
+    "th13_ring_base": {
+      "title": "TH13 Anti-3 Ring Base",
+      "image_filename": "th13_ring_base.png",
+      "town_hall_level": 13,
+      "image_dimensions": {"width": 1280, "height": 720},
+      "base_characteristics": [
+        "ring_base",
+        "exposed_eagle",
+        "single_inferno",
+        "multi_inferno",
+        "compact_core"
+      ],
+      "opportunities": [
+        "Eagle Artillery on 9 o'clock flank is reachable with a Queen Charge or Sui Hero entry.",
+        "Outer trash ring allows clean King + Siege Barracks funneling at 6 o'clock or 12 o'clock.",
+        "North-East Single Inferno is vulnerable to Freeze or Bat/Hog swarm once Scattershot falls."
+      ],
+      "structures": [
+        {"structure_id": "s_th", "name": "Town Hall 13", "category": "core", "x": 640, "y": 360, "confidence": 0.98, "level_estimate": 13},
+        {"structure_id": "s_eagle", "name": "Eagle Artillery", "category": "core", "x": 430, "y": 355, "confidence": 0.95, "level_estimate": 4},
+        {"structure_id": "s_cc", "name": "Clan Castle", "category": "core", "x": 640, "y": 255, "confidence": 0.91, "level_estimate": 9},
+        {"structure_id": "s_scat_w", "name": "Scattershot (NW)", "category": "defense", "x": 500, "y": 265, "confidence": 0.93, "level_estimate": 2},
+        {"structure_id": "s_scat_e", "name": "Scattershot (SE)", "category": "defense", "x": 780, "y": 445, "confidence": 0.92, "level_estimate": 2},
+        {"structure_id": "s_inf_ne", "name": "Inferno Tower (Single)", "category": "defense", "x": 780, "y": 270, "confidence": 0.89, "level_estimate": 7},
+        {"structure_id": "s_inf_sw", "name": "Inferno Tower (Multi)", "category": "defense", "x": 500, "y": 450, "confidence": 0.90, "level_estimate": 7},
+        {"structure_id": "s_ad_nw", "name": "Air Defense (NW)", "category": "defense", "x": 350, "y": 220, "confidence": 0.88, "level_estimate": 11},
+        {"structure_id": "s_ad_ne", "name": "Air Defense (NE)", "category": "defense", "x": 930, "y": 220, "confidence": 0.88, "level_estimate": 11},
+        {"structure_id": "s_ad_sw", "name": "Air Defense (SW)", "category": "defense", "x": 350, "y": 500, "confidence": 0.87, "level_estimate": 11},
+        {"structure_id": "s_ad_se", "name": "Air Defense (SE)", "category": "defense", "x": 930, "y": 500, "confidence": 0.87, "level_estimate": 11}
+      ],
+      "threats": [
+        {"zone_id": "tz_core", "label": "Giga Inferno + Core X-Bow Crossfire", "severity": "critical", "center_x": 640, "center_y": 360, "radius": 95, "reason": "TH13 Giga Inferno death bomb plus Clan Castle defense radius."},
+        {"zone_id": "tz_nw", "label": "NW Scattershot + Eagle Corridor", "severity": "high", "center_x": 465, "center_y": 310, "radius": 85, "reason": "Heavy splash plus global Eagle artillery pressure if not cleared early."},
+        {"zone_id": "tz_se", "label": "SE Scattershot Zone", "severity": "high", "center_x": 780, "center_y": 445, "radius": 75, "reason": "High splash threat against Hogs, Miners, and Balloons."}
+      ],
+      "uncertainties": [
+        {"observation_id": "u_tesla", "description": "Empty 2x2 gap at 3 o'clock inner ring may hide a Tesla farm.", "x": 850, "y": 360, "suggested_label": "Suspected Hidden Tesla Farm", "resolved": false},
+        {"observation_id": "u_tornado", "description": "Unconfirmed Tornado Trap placement near Town Hall core.", "x": 685, "y": 340, "suggested_label": "Possible Tornado Trap", "resolved": false}
+      ]
+    },
+    "th13_island_base": {
+      "title": "TH13 Island Town Hall Base",
+      "image_filename": "th13_island_base.png",
+      "town_hall_level": 13,
+      "image_dimensions": {"width": 1280, "height": 720},
+      "base_characteristics": [
+        "island_th",
+        "spread_layout",
+        "multi_inferno",
+        "single_inferno",
+        "reachable_scattershot"
+      ],
+      "opportunities": [
+        "Isolated Town Hall island on the 3 o'clock side can be sniped with a Battle Blimp + Yeti/Sneaky Goblins or Warden Tome.",
+        "West Eagle Artillery compartment has predictable pathing once outer 9 o'clock funnel is established.",
+        "Wide building spacing reduces chain value for Electro Dragons—prefer Hybrid or Zap Lalo."
+      ],
+      "structures": [
+        {"structure_id": "s_th", "name": "Town Hall 13 (Island)", "category": "core", "x": 880, "y": 360, "confidence": 0.99, "level_estimate": 13},
+        {"structure_id": "s_eagle", "name": "Eagle Artillery", "category": "core", "x": 400, "y": 360, "confidence": 0.96, "level_estimate": 4},
+        {"structure_id": "s_cc", "name": "Clan Castle", "category": "core", "x": 595, "y": 360, "confidence": 0.92, "level_estimate": 9},
+        {"structure_id": "s_scat_n", "name": "Scattershot (N)", "category": "defense", "x": 600, "y": 205, "confidence": 0.93, "level_estimate": 2},
+        {"structure_id": "s_scat_s", "name": "Scattershot (S)", "category": "defense", "x": 600, "y": 515, "confidence": 0.91, "level_estimate": 2},
+        {"structure_id": "s_inf_nw", "name": "Inferno Tower (Multi)", "category": "defense", "x": 460, "y": 240, "confidence": 0.89, "level_estimate": 7},
+        {"structure_id": "s_inf_se", "name": "Inferno Tower (Single)", "category": "defense", "x": 820, "y": 495, "confidence": 0.88, "level_estimate": 7},
+        {"structure_id": "s_ad_nw", "name": "Air Defense (NW)", "category": "defense", "x": 310, "y": 190, "confidence": 0.87, "level_estimate": 11},
+        {"structure_id": "s_ad_sw", "name": "Air Defense (SW)", "category": "defense", "x": 310, "y": 530, "confidence": 0.87, "level_estimate": 11},
+        {"structure_id": "s_ad_ne", "name": "Air Defense (NE)", "category": "defense", "x": 970, "y": 190, "confidence": 0.86, "level_estimate": 11},
+        {"structure_id": "s_ad_se", "name": "Air Defense (SE)", "category": "defense", "x": 970, "y": 530, "confidence": 0.86, "level_estimate": 11}
+      ],
+      "threats": [
+        {"zone_id": "tz_island", "label": "Island Town Hall + Moat Trap Zone", "severity": "critical", "center_x": 880, "center_y": 360, "radius": 100, "reason": "Troops often path around the TH island unless funneled or Blimp-targeted."},
+        {"zone_id": "tz_eagle", "label": "West Eagle + Multi Inferno", "severity": "high", "center_x": 430, "center_y": 300, "radius": 90, "reason": "Sustained splash damage across Western entry lanes."}
+      ],
+      "uncertainties": [
+        {"observation_id": "u_moat", "description": "Channel between CC and TH island likely holds Tornado/Giant Bombs.", "x": 755, "y": 360, "suggested_label": "Island Moat Trap Cluster", "resolved": false},
+        {"observation_id": "u_cc", "description": "Clan Castle troop composition is hidden until lured.", "x": 595, "y": 360, "suggested_label": "Unverified CC Troops", "resolved": false}
+      ]
+    }
+  }
+}
