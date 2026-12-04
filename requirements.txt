@@ -1,0 +1,19 @@
+# WARROOM AI — Python Dependencies
+# Phase 1: Foundation (FastAPI, Streamlit, SQLAlchemy, Pydantic, Testing)
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.9.0
+python-dotenv>=1.0.1
+sqlalchemy>=2.0.35
+streamlit>=1.40.0
+httpx>=0.27.2
+pytest>=8.3.0
+
+# Phase 3+: Vision, Analytics & Multi-Agent (install when entering Phases 3-6)
+# pillow>=11.0.0
+# opencv-python-headless>=4.10.0
+# pandas>=2.2.3
+# numpy>=2.1.0
+# plotly>=5.24.0
+# langgraph>=0.2.0
+# openai>=1.50.0

@@ -1,0 +1,94 @@
+{
+  "data_source": "sample_game_data_th13",
+  "note": "Deterministic sample TH13 upgrade costs and durations for MVP scheduling validation.",
+  "upgrades": [
+    {
+      "target_name": "Archer Queen",
+      "category": "hero",
+      "current_level": 75,
+      "target_level": 76,
+      "resource_type": "dark_elixir",
+      "cost": 265000,
+      "duration_hours": 144,
+      "prerequisite_th": 13,
+      "war_sensitive": true
+    },
+    {
+      "target_name": "Royal Champion",
+      "category": "hero",
+      "current_level": 22,
+      "target_level": 23,
+      "resource_type": "dark_elixir",
+      "cost": 215000,
+      "duration_hours": 120,
+      "prerequisite_th": 13,
+      "war_sensitive": true
+    },
+    {
+      "target_name": "Grand Warden",
+      "category": "hero",
+      "current_level": 50,
+      "target_level": 51,
+      "resource_type": "elixir",
+      "cost": 14000000,
+      "duration_hours": 144,
+      "prerequisite_th": 13,
+      "war_sensitive": true
+    },
+    {
+      "target_name": "Army Camp",
+      "category": "offense",
+      "current_level": 10,
+      "target_level": 11,
+      "resource_type": "elixir",
+      "cost": 12000000,
+      "duration_hours": 192,
+      "prerequisite_th": 13,
+      "war_sensitive": false
+    },
+    {
+      "target_name": "Scattershot",
+      "category": "defense",
+      "current_level": 1,
+      "target_level": 2,
+      "resource_type": "gold",
+      "cost": 14000000,
+      "duration_hours": 240,
+      "prerequisite_th": 13,
+      "war_sensitive": false
+    },
+    {
+      "target_name": "Eagle Artillery",
+      "category": "defense",
+      "current_level": 3,
+      "target_level": 4,
+      "resource_type": "gold",
+      "cost": 15000000,
+      "duration_hours": 264,
+      "prerequisite_th": 13,
+      "war_sensitive": false
+    },
+    {
+      "target_name": "Hog Rider (Lab)",
+      "category": "lab",
+      "current_level": 10,
+      "target_level": 11,
+      "resource_type": "dark_elixir",
+      "cost": 220000,
+      "duration_hours": 168,
+      "prerequisite_th": 13,
+      "war_sensitive": false
+    },
+    {
+      "target_name": "Hidden Tesla",
+      "category": "defense",
+      "current_level": 11,
+      "target_level": 12,
+      "resource_type": "gold",
+      "cost": 8500000,
+      "duration_hours": 120,
+      "prerequisite_th": 13,
+      "war_sensitive": false
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "player": {
+    "id": "demo_player_01",
+    "player_tag": "#WAR9988",
+    "name": "Commander Nova",
+    "town_hall_level": 13,
+    "army_capacity": 300,
+    "troops": {
+      "Hog Rider": 10,
+      "Miner": 7,
+      "Balloon": 9,
+      "Lava Hound": 6,
+      "Healer": 6,
+      "Baby Dragon": 7,
+      "Wizard": 10,
+      "Wall Breaker": 9,
+      "Headhunter": 3
+    },
+    "heroes": {
+      "Barbarian King": 70,
+      "Archer Queen": 75,
+      "Grand Warden": 50,
+      "Royal Champion": 22
+    },
+    "spells": {
+      "Heal": 8,
+      "Rage": 6,
+      "Freeze": 7,
+      "Lightning": 9,
+      "Poison": 7,
+      "Invisibility": 4
+    },
+    "preferred_strategies": ["Queen Charge Hybrid", "Zap Lalo"],
+    "data_source": "sample_fixture"
+  },
+  "attacks": [
+    {
+      "id": "atk_001",
+      "enemy_th_level": 13,
+      "strategy_used": "Queen Charge Hybrid",
+      "army_composition": {"Healer": 5, "Hog Rider": 14, "Miner": 14, "Wizard": 4, "Balloon": 3},
+      "destruction_pct": 100.0,
+      "stars": 3,
+      "base_tags": ["single_inferno", "exposed_eagle", "compact_core"],
+      "outcome_notes": "Queen Charge cleared Eagle and Enemy CC cleanly before Hybrid entry."
+    },
+    {
+      "id": "atk_002",
+      "enemy_th_level": 13,
+      "strategy_used": "Queen Charge Hybrid",
+      "army_composition": {"Healer": 5, "Hog Rider": 14, "Miner": 14, "Wizard": 4, "Balloon": 3},
+      "destruction_pct": 94.0,
+      "stars": 2,
+      "base_tags": ["multi_inferno", "scattershot_core", "island_th"],
+      "outcome_notes": "Ran out of time on cleanup; Warden ability used slightly early."
+    },
+    {
+      "id": "atk_003",
+      "enemy_th_level": 13,
+      "strategy_used": "Zap Lalo",
+      "army_composition": {"Lava Hound": 2, "Balloon": 26, "Minion": 10, "Baby Dragon": 2},
+      "destruction_pct": 100.0,
+      "stars": 3,
+      "base_tags": ["air_sweeper_aligned", "single_inferno", "reachable_scattershot"],
+      "outcome_notes": "Zap value removed CC + Scattershot + Air Defense."
+    },
+    {
+      "id": "atk_004",
+      "enemy_th_level": 13,
+      "strategy_used": "Electro Dragon Spam",
+      "army_composition": {"Electro Dragon": 8, "Balloon": 8},
+      "destruction_pct": 68.0,
+      "stars": 2,
+      "base_tags": ["spread_layout", "single_inferno", "air_sweeper_central"],
+      "outcome_notes": "Wide 2-tile spacing broke chain lightning; single Infernos melted E-Drags."
+    },
+    {
+      "id": "atk_005",
+      "enemy_th_level": 13,
+      "strategy_used": "Queen Charge Hybrid",
+      "army_composition": {"Healer": 5, "Hog Rider": 14, "Miner": 14, "Wizard": 4, "Balloon": 3},
+      "destruction_pct": 100.0,
+      "stars": 3,
+      "base_tags": ["ring_base", "exposed_queen", "single_inferno"],
+      "outcome_notes": "Solid funnel with King + Siege Barracks kept Miners inside core."
+    },
+    {
+      "id": "atk_006",
+      "enemy_th_level": 13,
+      "strategy_used": "Zap Lalo",
+      "army_composition": {"Lava Hound": 2, "Balloon": 26, "Minion": 10, "Baby Dragon": 2},
+      "destruction_pct": 76.0,
+      "stars": 1,
+      "base_tags": ["multi_inferno", "tornado_trap_th", "island_th"],
+      "outcome_notes": "Balloons stalled over Town Hall Giga Inferno without Freeze/Warden Tome."
+    }
+  ],
+  "war_schedules": [
+    {
+      "id": "war_001",
+      "war_label": "Clan War — Round 14",
+      "hours_from_now_start": 18,
+      "duration_hours": 24,
+      "priority": "high"
+    },
+    {
+      "id": "war_002",
+      "war_label": "CWL Prep Window",
+      "hours_from_now_start": 72,
+      "duration_hours": 48,
+      "priority": "critical"
+    }
+  ],
+  "memory_records": [
+    {
+      "id": "mem_001",
+      "attack_id": "atk_004",
+      "strategy_name": "Electro Dragon Spam",
+      "base_tags": ["spread_layout", "single_inferno"],
+      "outcome_type": "failure",
+      "lesson_summary": "Avoid Electro Dragons against anti-2-star spread bases with single-target Infernos.",
+      "warning_flag": "Single Infernos + 2-tile gaps severely reduce E-Drag value."
+    },
+    {
+      "id": "mem_002",
+      "attack_id": "atk_006",
+      "strategy_name": "Zap Lalo",
+      "base_tags": ["island_th", "multi_inferno"],
+      "outcome_type": "failure",
+      "lesson_summary": "Save Grand Warden Eternal Tome or a Freeze specifically for the TH13 Giga Inferno.",
+      "warning_flag": "Island TH + Tornado trap requires early Freeze or Blimp."
+    },
+    {
+      "id": "mem_003",
+      "attack_id": "atk_005",
+      "strategy_name": "Queen Charge Hybrid",
+      "base_tags": ["ring_base", "single_inferno"],
+      "outcome_type": "success",
+      "lesson_summary": "King + Siege Barracks funnel on opposite flank keeps Hybrid centered on ring bases.",
+      "warning_flag": null
+    }
+  ]
+}
