@@ -1,90 +1,198 @@
-# WARROOM AI
+# WARROOM AI – Explainable Multi-Agent Strategic Companion for Clash of Clans
 
-**An adaptive, multi-agent strategic command centre that transforms Clash of Clans gameplay data into personalised, explainable battle and progression decisions.**
-
-> **Product Boundary Notice:** WARROOM AI is a strategic companion only. It **never** automates troop deployment, reads live gameplay screens, or controls the game client. Human approval and manual in-game execution are always required.
+> An explainable, human-in-the-loop strategic command dashboard combining vision-assisted base analysis, bounded multi-agent debate, statistical player analytics, and war-aware upgrade scheduling.
 
 ---
 
-## Key Features (All 8 Modules)
-1. **Enemy Base Intelligence** (`OpenCV` + `Pillow` + optional Vision LLM): Validates uploaded screenshots, extracts structures/threat zones/uncertainties, supports manual coordinate corrections, and ships with deterministic TH13 sample fixtures (`th13_ring_base`, `th13_island_base`).
-2. **Multi-Agent AI War Council** (`LangGraph`): Bounded `Scout → Strategist → Critic → Strategist Revision → Chief Reviewer` workflow with deterministic capacity/threat auditing and persisted `AgentEvent` telemetry.
-3. **Annotated Attack Blueprint** (`OpenCV` + `Pillow`): Overlays directional attack arrows, funnel zones, spell placements, threat rings, numbered steps, unverified warnings, and a legend onto the base screenshot.
-4. **Player Behaviour Intelligence** (`Pandas` + `NumPy`): Deterministic statistical breakdown of avg destruction %, 3-star rate, recent trend, base-trait performance, strengths/weaknesses, and sample confidence.
-5. **Strategic Memory & Failure Prevention**: Tag-similarity retrieval over past attacks and lessons learned, feeding warnings and winning patterns back into the Strategist and Critic.
-6. **Village Progression & Upgrade Command Centre** (`Plotly`): Deterministic resource/builder/lab/TH constraint solver with war-window conflict detection, primary vs. alternative schedule comparison, and interactive Gantt timeline.
-7. **Live War Room Control Dashboard** (`Streamlit`): Central dark-tactical command UI with live agent status cards, activity feed, debate comparison, human controls (`Approve`, `Revise`, `Reject`, `Pause`, `Resume`), and alerts.
-8. **Plain-English Briefings & Pop-up Battle Companion**: Concise battle/progression briefings plus a pop-up `@st.dialog` execution checklist.
+## Problem Statement
+
+Clash of Clans players planning Clan War and ranked attacks face recurring decision bottlenecks:
+
+- **Complex base layouts:** Extracting overlapping defensive coverage, compartment pathing, and trap risks from a base layout under time pressure is error-prone.
+- **Strategy selection:** Matching an army to a specific layout requires balancing troop levels, spell slots, hero availability, and housing capacity.
+- **Personalisation gap:** Meta strategies frequently fail when they do not align with an individual player's proven execution strengths and past outcomes.
+- **Lack of explainability:** Players need clear justification for *why* an entry angle, funnel, and spell sequence are chosen—and what risks remain.
+- **Execution translation:** High-level text advice is hard to apply mid-battle without ordered, step-by-step deployment cues.
+
+Generic AI chatbots and static strategy guides fall short because they are ungrounded in the target base coordinates, do not enforce army or upgrade constraints deterministically, rarely expose counter-arguments, and do not adapt to a player's recorded history.
 
 ---
 
-## Project Architecture
-```text
-warroom-ai/
-├── backend/
-│   ├── main.py                # FastAPI entrypoint & lifespan DB init/seed
-│   ├── config.py              # Environment settings loader
-│   ├── api/                   # battle.py, player.py, progression.py, agents.py
-│   ├── agents/                # scout.py, strategist.py, critic.py, reviewer.py, workflow.py
-│   ├── database/              # connection.py, models.py (9 SQLite tables), repository.py, seed.py
-│   ├── schemas/               # Request/response Pydantic schemas
-│   └── services/              # vision_service.py, blueprint_service.py, behaviour_service.py, memory_service.py, upgrade_service.py
-├── frontend/
-│   ├── app.py                 # Streamlit dashboard shell
-│   └── components/            # sidebar.py, warroom_view.py, battle_view.py, player_view.py, progression_view.py, agent_panel.py, attack_map.py, timeline.py, briefing.py
-├── shared/contracts.py        # Canonical Pydantic contracts
-├── data/                      # sample_history.json, sample_bases/, game_data/upgrades_th13.json
-├── uploads/                   # Validated uploads & generated attack blueprints
-└── tests/                     # Phase 1–8 automated pytest suite
+## Proposed Solution
+
+**Core Loop:** **Analyse → Debate → Decide → Execute → Learn**
+
+WARROOM AI addresses these gaps in a modular Python prototype (supported by `WARROOM_DEMO_MODE=true` for offline/sample execution):
+
+- **Computer vision-assisted base analysis:** Validates uploaded screenshots (`OpenCV` + `Pillow`), optionally queries a vision-capable OpenAI-compatible LLM, maps defensive structures, threat zones, and uncertain observations, and allows manual coordinate correction.
+- **Specialised debating agents:** A bounded `LangGraph` workflow runs specialised roles to propose, audit, revise, and finalise attack plans instead of relying on single-prompt generation.
+- **Player behaviour analytics:** Computes deterministic statistics (`Pandas` + `NumPy`) and retrieves similar historical lessons (`memory_records`) to personalise strategy selection.
+- **Explainable recommendations:** Surfaces supporting reasoning, structured `Critic` objections with severity, strategy revisions, and unresolved risk warnings.
+- **Annotated attack blueprints:** Renders entry arrows, funnel zones, spell markers, threat rings, unverified warnings, and a legend onto the base screenshot.
+- **Interactive Battle Companion pop-up:** Converts the approved plan into an in-application `@st.dialog` checklist for manual execution.
+- **Village progression scheduling:** Solves builder, laboratory, resource, and war-window constraints deterministically and visualises primary vs. alternative schedules with `Plotly`.
+
+---
+
+## System Architecture
+
+| Layer | Responsibility | Implementation Details |
+| :--- | :--- | :--- |
+| **Frontend** | Streamlit dark tactical dashboard (`frontend/app.py`) and `@st.dialog` Battle Companion (`frontend/components/briefing.py`) | Active 4-view UI (`warroom_view`, `battle_view`, `player_view`, `progression_view`); an early React/Vite/Tailwind scaffold (`package.json`, `src/index.css`) is also present in the repo *(planned UI migration)* |
+| **Backend** | FastAPI REST API (`backend/main.py`) with routers in `backend/api/` (`battle`, `player`, `progression`, `agents`) | Validates requests/responses via `shared/contracts.py` and `backend/schemas/` |
+| **AI Orchestration** | `LangGraph` `StateGraph` (`backend/agents/workflow.py`) | Enforces bounded debate (`MAX_REVISIONS = 1`) and emits persisted `AgentEvent` telemetry |
+| **AI Intelligence** | Configurable OpenAI-compatible `/chat/completions` adapter (`backend/agents/llm_client.py`) and vision service | Uses structured JSON outputs with deterministic fallback when `WARROOM_DEMO_MODE=true` or unconfigured |
+| **Personalisation** | Rule-based & statistical analytics (`behaviour_service.py`) and tag-similarity memory (`memory_service.py`) | Evaluates historical outcomes without ML black-box inference |
+| **Image Processing** | `Pillow` and `OpenCV` (`vision_service.py`, `blueprint_service.py`) | Screenshot validation, preprocessing, and coordinate-grounded tactical overlays |
+| **Database** | SQLite (`warroom.db`) via SQLAlchemy 2.x (`backend/database/`) | 9 tables (`players`, `attacks`, `player_metrics`, `base_analyses`, `attack_plans`, `agent_events`, `upgrade_tasks`, `war_schedules`, `memory_records`) auto-initialized and seeded on startup |
+
+```mermaid
+flowchart LR
+    UI["Streamlit Dashboard & Battle Companion (frontend/)"] -->|"HTTP / JSON (httpx)"| API["FastAPI REST API (backend/main.py)"]
+    API -->|"LangGraph StateGraph"| ORC["War Council Agents (backend/agents/)"]
+    API -->|"Vision, Behaviour, Memory & Upgrade Services"| SRV["Domain Services (backend/services/)"]
+    ORC -->|"JSON Completions / Demo Fallback"| LLM["Configurable LLM & Vision API"]
+    SRV -->|"OpenCV / Pillow / Pandas"| LLM
+    API -->|"SQLAlchemy ORM"| DB[("SQLite: warroom.db")]
+    SRV -->|"Read / Persist"| DB
 ```
 
 ---
 
-## Quick Start on Windows (Command Prompt)
+## Multi-Agent Workflow
 
-### 1. Setup Environment
-```bat
-cd /d C:\Users\anany\OneDrive\Desktop\Jarvis
+WARROOM AI uses a bounded `LangGraph` workflow with structured Pydantic schemas (`shared/contracts.py`) and a maximum revision cap (`MAX_REVISIONS = 1`) to prevent infinite debate loops.
+
+| Agent | Responsibility |
+| :--- | :--- |
+| **Scout** | Extracts key defensive structures, threat zones, attack opportunities, and uncertain detections from `BaseAnalysis` |
+| **Strategist** | Generates a personalised attack proposal using base intelligence, army capacity, player metrics, and retrieved memory lessons |
+| **Critic** | Audits the proposal against housing-capacity constraints, spread/trap threats, and historical failure lessons, raising structured `CriticObjection` items |
+| **Counter-Strategist** *(planned)* | Planned dedicated role to propose a competing alternative strategy; *currently implemented as **Chief Reviewer** (`reviewer.py`), which audits the initial proposal, critic objections, and revised proposal into `FinalAttackPlan`* |
+
+**Implemented Flow (`backend/agents/workflow.py`):**
+
+`Base Analysis → Scout → Strategist Proposal → Critic Objections → Strategist Revision (bounded) → Chief Reviewer → Final Recommendation`
+
+*(Planned extension: `Base Analysis → Strategy Proposal → Alternative Proposal (Counter-Strategist) → Criticism → Rebuttal and Revision → Final Recommendation`.)*
+
+---
+
+## Explainability and Personalisation
+
+- **Evidence-backed recommendations:** Every `FinalAttackPlan` preserves the initial proposal, structured `CriticObjection` records (issue, severity, evidence), the revised proposal, decision explanation, and unresolved risks.
+- **Explicit uncertainty handling:** Low-confidence or occluded detections are stored as `UncertainObservation` items and rendered separately from verified structures; players can correct coordinates via `PUT /api/battle/base/{base_id}/correct`.
+- **Player profile & statistical indicators:** `behaviour_service.py` computes attack count, average destruction %, three-star rate, recent trend (comparing the newest 3 attacks against overall mean when 4+ attacks exist), strategy breakdown, base-trait performance, strengths/weaknesses, and a sample-size `confidence` label (`low`, `medium`, `high`).
+- **Methodological boundary:** Personalisation uses deterministic rules, recorded battle metrics, and tag-similarity memory retrieval (`memory_service.py`). It never claims to infer a player's emotions, personality, or psychological mindset.
+
+---
+
+## Battle Companion
+
+Once a strategy is generated, clicking **Open Pop-up Battle Companion** in `frontend/components/briefing.py` or `battle_view.py` opens an in-application `@st.dialog` execution guide containing:
+
+- **Current action & deployment instructions:** Army and spell loadout counts alongside an interactive phase-by-phase checklist (Scout check, Funnel steps, Execution steps, Spell cues) and unverified trap warnings.
+- **Annotated base reference:** Displayed in the adjacent Battle Intelligence / War Room tactical map view (`GET /api/battle/{session_id}/blueprint`).
+- **Workflow pause & step progression:** War Council execution supports backend pause/resume (`POST /api/agents/{session_id}/pause` and `/resume`), while interactive step-by-step Previous/Next pagination, progress bar tracking, and pop-up pause controls inside the companion modal are *planned enhancements*.
+
+> **Companion Boundary:** This interface is strictly an advisory manual checklist. Approving a plan or pausing the dashboard never deploys troops or controls Clash of Clans.
+
+---
+
+## Technology Stack
+
+| Layer | Technologies Used / Configured |
+| :--- | :--- |
+| **Frontend** | Streamlit (`app.py`, `@st.dialog`), `httpx` *(plus an early React 18 / Vite / Tailwind / Recharts scaffold in `package.json`)* |
+| **Backend** | Python, FastAPI, Uvicorn, Pydantic v2, `python-dotenv` |
+| **AI & Orchestration** | `LangGraph` (`StateGraph`), OpenAI-compatible `/chat/completions` client via `httpx` (`openai` SDK optional) |
+| **Vision & Image Processing** | `OpenCV` (`opencv-python-headless`), `Pillow` |
+| **Database** | SQLite (`warroom.db`), SQLAlchemy 2.x |
+| **Analytics & Visualisation** | `Pandas`, `NumPy`, `Plotly` (Gantt builder/lab/war timeline) |
+| **Testing** | `pytest` (Phase 1–8 unit and end-to-end integration tests) |
+
+---
+
+## System Workflow
+
+```mermaid
+flowchart TD
+    A["Player Input (Screenshot, Army, Resources)"] --> B["Player & Base Data Collection"]
+    B --> C["Enemy Base Analysis (OpenCV / Vision LLM / Fixtures)"]
+    B --> D["Player Behaviour Analysis (Pandas / NumPy / Memory)"]
+    C --> E["Multi-Agent War Council Debate (LangGraph)"]
+    D --> E
+    E --> F["Final Strategy Selection (Chief Reviewer)"]
+    F --> G["Explainability & Plain-English Briefing"]
+    G --> H["Annotated Attack Blueprint (OpenCV / Pillow)"]
+    H --> I["In-App Battle Companion Checklist"]
+    I --> J["Manual Outcome Recording & Memory Update"]
+    J -.->|"Updates Future Context"| D
+```
+
+---
+
+## Input and Output
+
+Sample/demo mode (`WARROOM_DEMO_MODE=true`) is enabled by default with TH13 base fixtures (`data/sample_bases/`), sample attack history (`data/sample_history.json`), and TH13 upgrade data (`data/game_data/upgrades_th13.json`) when external LLM or Clash of Clans API keys are absent.
+
+| Input | Processing | Output |
+| :--- | :--- | :--- |
+| Base screenshot (`.png`/`.jpg`/`.webp`) | Image validation, preprocessing, vision/fixture extraction | Defensive structures, coordinates, threats & uncertainties (`BaseAnalysis`) |
+| Player profile & TH level | DB lookup & optional Clash of Clans API config | Capability profile (`PlayerProfile`) |
+| Recorded attack history | Deterministic statistical aggregation & tag matching | Destruction/3-star metrics, trends & memory lessons |
+| Army capacity & preference | Constraint auditing in Strategist & Critic nodes | Feasible `AttackProposal` |
+| Agent proposals & objections | Bounded `LangGraph` debate & review | `FinalAttackPlan` with decision explanation & risks |
+| Final strategy & base coords | `OpenCV` / `Pillow` overlay rendering | Annotated attack blueprint PNG (`/api/battle/{session_id}/blueprint`) |
+| Approved plan | Checklist transformation in `briefing.py` | Numbered execution checklist inside `@st.dialog` Companion |
+
+---
+
+## Setup and Execution
+
+### 1. Clone the Repository
+```powershell
+git clone https://github.com/Pooja-P-07/WarRoom-AI.git
+cd WarRoom-AI
+```
+
+### 2. Install Dependencies (Windows PowerShell)
+```powershell
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-copy .env.example .env
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
-*(Demo Mode is enabled by default via `WARROOM_DEMO_MODE=true`; no paid API keys are required.)*
 
-### 2. Start FastAPI Backend (Terminal 1)
-```bat
-.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+### 3. Configure Environment Variables
+```powershell
+Copy-Item .env.example .env
 ```
-- Health Check: `http://127.0.0.1:8000/health`
-- Interactive API Docs: `http://127.0.0.1:8000/docs`
+By default, `.env.example` runs in `WARROOM_DEMO_MODE=true` using `sqlite:///./warroom.db`, backend `127.0.0.1:8000`, and `LLM_PROVIDER=none`. Optionally set `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL`, or `COC_API_TOKEN`.
 
-### 3. Start Streamlit Dashboard (Terminal 2)
-```bat
-set PYTHONPATH=.
-.venv\Scripts\python.exe -m streamlit run frontend/app.py --server.port 8501
+### 4. Start the FastAPI Backend (Terminal 1)
+```powershell
+.\.venv\Scripts\uvicorn.exe backend.main:app --host 127.0.0.1 --port 8000 --reload
 ```
-- Open Dashboard: **`http://127.0.0.1:8501`**
+- Health check: `http://127.0.0.1:8000/health` | API docs: `http://127.0.0.1:8000/docs`
 
-### 4. Run All Automated Tests
-```bat
-.venv\Scripts\python.exe -m pytest -v
+### 5. Start the Streamlit Frontend (Terminal 2)
+```powershell
+$env:PYTHONPATH = "."
+.\.venv\Scripts\streamlit.exe run frontend/app.py --server.port 8501
+```
+- Dashboard URL: `http://127.0.0.1:8501`
+
+### 6. Run Automated Tests
+```powershell
+.\.venv\Scripts\pytest.exe -v
 ```
 
 ---
 
-## 5-Minute Hackathon Demo Script
-1. **War Room Overview**: Show live backend/SQLite link, seeded `Commander Nova (TH13)` stats, and upcoming war alerts.
-2. **Battle Intelligence**: Select `TH13 Island Town Hall Base` → click **ANALYSE BASE** → inspect threats & unverified moat traps → optionally edit a coordinate & save.
-3. **War Council Debate**: Select `Electro Dragon Spam` → click **LAUNCH WAR COUNCIL** → watch **Critic** object to spread spacing + single Infernos and **Strategist** revise to `Queen Charge Hybrid`.
-4. **Annotated Attack Blueprint & Companion**: View the side-by-side OpenCV/Pillow blueprint with entry arrows, funnel zones, spell markers, and legend → click **Open Pop-up Battle Companion**.
-5. **Player Intelligence & Memory**: Open **Player Intelligence** → inspect strengths/weaknesses & recorded lessons → log a new attack outcome and see metrics/memory update.
-6. **Village Progression**: Open **Village Progression** → compare the war-safe Primary Schedule (0 hero conflicts) vs. the Alternative Schedule on the interactive Plotly Gantt timeline.
+## Project Scope and Limitations
 
----
-
-## Core API Endpoints
-- **System:** `GET /health`, `GET /api/status`
-- **Battle:** `GET /api/battle/sample-bases`, `POST /api/battle/analyse`, `PUT /api/battle/base/{base_id}/correct`, `POST /api/battle/generate-plan`, `GET /api/battle/{session_id}`, `GET /api/battle/{session_id}/blueprint`, `POST /api/battle/{session_id}/approve`, `POST /api/battle/{session_id}/reject`, `POST /api/battle/{session_id}/revise`
-- **Agents:** `GET /api/agents/{session_id}/events`, `POST /api/agents/{session_id}/pause`, `POST /api/agents/{session_id}/resume`
-- **Player:** `GET /api/player/{player_id}/profile`, `GET /api/player/{player_id}/history`, `GET /api/player/{player_id}/insights`, `POST /api/player/{player_id}/record-attack`
-- **Progression:** `POST /api/progression/generate-plan`, `GET /api/progression/{player_id}`, `PUT /api/progression/{player_id}`, `GET /api/progression/{player_id}/wars`, `POST /api/progression/{player_id}/wars`
+- **No automated gameplay:** Does not deploy troops, inject taps, or control the Clash of Clans client.
+- **No continuous screen streaming:** Analyses manually uploaded screenshots or built-in sample fixtures only.
+- **No custom model training:** Uses pretrained/configured vision-LLM APIs and deterministic Python analytics rather than training custom CV or ML models.
+- **Vision accuracy limits:** Structure detection quality depends on screenshot clarity and the configured LLM/vision provider; uncertain items require human review.
+- **Data-dependent personalisation:** Statistical trends and confidence ratings depend on the quantity and accuracy of recorded attack history.
+- **In-app companion only:** The Battle Companion is an in-application Streamlit `@st.dialog` modal, not a system-wide Android floating overlay.
