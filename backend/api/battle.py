@@ -15,6 +15,7 @@ from backend.agents.workflow import execute_war_council
 from backend.database import repository as repo
 from backend.database.connection import get_db
 from backend.schemas.battle import BaseCorrectionRequest, BattleSessionResponse, GeneratePlanRequest
+from backend.services.blueprint_service import generate_attack_blueprint
 from backend.services.vision_service import (
     analyse_enemy_base,
     ensure_sample_base_images,
@@ -168,11 +169,14 @@ def generate_battle_plan(
         army_capacity=payload.army_capacity,
         preferred_strategy=payload.preferred_strategy,
     )
+    bp_path = generate_attack_blueprint(base, plan)
+    repo.save_attack_plan(db, plan, player_id=payload.player_id, blueprint_path=str(bp_path))
     return BattleSessionResponse(
         session_id=plan.session_id,
         base_analysis=base,
         plan=plan,
         events=events,
+        blueprint_path=f"/api/battle/{plan.session_id}/blueprint",
     )
 
 
@@ -186,6 +190,18 @@ def _load_session_or_404(db: Session, session_id: str) -> tuple[FinalAttackPlan,
     return plan, base
 
 
+@router.get("/{session_id}/blueprint")
+def get_attack_blueprint(session_id: str, db: Session = Depends(get_db)) -> Response:
+    """Return the OpenCV/Pillow annotated attack blueprint PNG for a War Council session."""
+    plan, base = _load_session_or_404(db, session_id)
+    try:
+        bp_path = generate_attack_blueprint(base, plan)
+        repo.save_attack_plan(db, plan, blueprint_path=str(bp_path))
+        return Response(content=bp_path.read_bytes(), media_type="image/png")
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
 @router.get("/{session_id}", response_model=BattleSessionResponse)
 def get_battle_session(session_id: str, db: Session = Depends(get_db)) -> BattleSessionResponse:
     """Retrieve a persisted War Council session, its BaseAnalysis, plan, and AgentEvents."""
@@ -196,6 +212,7 @@ def get_battle_session(session_id: str, db: Session = Depends(get_db)) -> Battle
         base_analysis=base,
         plan=plan,
         events=events,
+        blueprint_path=f"/api/battle/{session_id}/blueprint",
     )
 
 
@@ -204,7 +221,8 @@ def approve_battle_plan(session_id: str, db: Session = Depends(get_db)) -> Battl
     """Mark recommended plan as human-approved (for manual execution)."""
     plan, base = _load_session_or_404(db, session_id)
     plan.approval_status = "approved"
-    repo.save_attack_plan(db, plan)
+    bp_path = generate_attack_blueprint(base, plan)
+    repo.save_attack_plan(db, plan, blueprint_path=str(bp_path))
     repo.add_agent_event(
         db,
         AgentEvent(
@@ -220,6 +238,7 @@ def approve_battle_plan(session_id: str, db: Session = Depends(get_db)) -> Battl
         base_analysis=base,
         plan=plan,
         events=repo.list_agent_events(db, session_id),
+        blueprint_path=f"/api/battle/{session_id}/blueprint",
     )
 
 
@@ -228,7 +247,8 @@ def reject_battle_plan(session_id: str, db: Session = Depends(get_db)) -> Battle
     """Mark recommended plan as rejected by human commander."""
     plan, base = _load_session_or_404(db, session_id)
     plan.approval_status = "rejected"
-    repo.save_attack_plan(db, plan)
+    bp_path = generate_attack_blueprint(base, plan)
+    repo.save_attack_plan(db, plan, blueprint_path=str(bp_path))
     repo.add_agent_event(
         db,
         AgentEvent(
@@ -244,6 +264,7 @@ def reject_battle_plan(session_id: str, db: Session = Depends(get_db)) -> Battle
         base_analysis=base,
         plan=plan,
         events=repo.list_agent_events(db, session_id),
+        blueprint_path=f"/api/battle/{session_id}/blueprint",
     )
 
 
@@ -276,7 +297,8 @@ def revise_battle_plan(
     )
     updated_plan.plan_id = plan.plan_id
     updated_plan.approval_status = "revision_requested"
-    repo.save_attack_plan(db, updated_plan)
+    bp_path = generate_attack_blueprint(base, updated_plan)
+    repo.save_attack_plan(db, updated_plan, blueprint_path=str(bp_path))
 
     repo.add_agent_event(
         db,
@@ -303,4 +325,5 @@ def revise_battle_plan(
         base_analysis=base,
         plan=updated_plan,
         events=repo.list_agent_events(db, session_id),
+        blueprint_path=f"/api/battle/{session_id}/blueprint",
     )
