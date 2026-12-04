@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: "Nunito", system-ui, sans-serif;
+    background-color: #203d2b;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(117, 169, 71, 0.28), transparent 45%),
+      radial-gradient(circle at 80% 10%, rgba(49, 91, 53, 0.55), transparent 50%),
+      repeating-linear-gradient(
+        45deg,
+        rgba(117, 169, 71, 0.04) 0px,
+        rgba(117, 169, 71, 0.04) 18px,
+        rgba(32, 61, 43, 0.06) 18px,
+        rgba(32, 61, 43, 0.06) 36px
+      );
+    min-height: 100vh;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-clash {
+    font-family: "Lilita One", cursive, sans-serif;
+    letter-spacing: 0.02em;
+  }
+}
+
+.coc-text-shadow {
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.65);
+}
+
+.coc-wood-surface {
+  background: linear-gradient(180deg, #8b5636 0%, #70452b 100%);
+  border: 3px solid #b77b25;
+  box-shadow: 0 6px 0 #422514, 0 12px 22px rgba(0, 0, 0, 0.4);
+}
+
+.coc-stone-surface {
+  background: linear-gradient(180deg, #4b5256 0%, #373c3f 100%);
+  border: 2px solid #85898b;
+  box-shadow: 0 4px 0 #232729, 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+.coc-forest-surface {
+  background: linear-gradient(180deg, #315b35 0%, #203d2b 100%);
+  border: 2px solid #75a947;
+  box-shadow: 0 5px 0 #14261b, 0 10px 20px rgba(0, 0, 0, 0.35);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #172b1e;
+}
+::-webkit-scrollbar-thumb {
+  background: #a66b3d;
+  border-radius: 9999px;
+}
