@@ -1,5 +1,5 @@
 # WARROOM AI — Python Dependencies
-# Phase 1-5: Foundation, Vision, Multi-Agent & Behaviour Analytics
+# Phase 1-6: Foundation, Vision, Multi-Agent, Analytics & Progression Timeline
 fastapi>=0.115.0
 uvicorn[standard]>=0.32.0
 pydantic>=2.9.0
@@ -13,7 +13,7 @@ opencv-python-headless>=4.10.0
 langgraph>=0.2.0
 pandas>=2.2.3
 numpy>=2.1.0
+plotly>=5.24.0
 
-# Phase 6+: Charts & Optional OpenAI SDK
-# plotly>=5.24.0
+# Phase 7+: Optional OpenAI SDK
 # openai>=1.50.0

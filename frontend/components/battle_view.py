@@ -3,6 +3,9 @@
 import httpx
 import streamlit as st
 
+from frontend.components.agent_panel import render_agent_panel
+from frontend.components.briefing import open_battle_companion_dialog
+
 
 def render_battle_intelligence(backend_url: str, status_data: dict | None) -> None:
     """Render Feature 1: Enemy Base Intelligence UI."""
@@ -354,21 +357,11 @@ def render_battle_intelligence(backend_url: str, status_data: dict | None) -> No
                 st.markdown("**Unresolved Risks**")
                 for r in plan["unresolved_risks"]:
                     st.markdown(f"- ⚠️ {r}")
+        if st.button("Open Pop-up Battle Companion", key=f"battle_cmp_{plan['plan_id']}"):
+            open_battle_companion_dialog(plan, analysis)
 
     with tab_events:
-        if events:
-            evt_rows = [
-                {
-                    "Agent": e["agent"],
-                    "Status": e["status"],
-                    "Summary": e["summary"],
-                    "Time": e["timestamp"],
-                }
-                for e in events
-            ]
-            st.dataframe(evt_rows, width="stretch", hide_index=True)
-        else:
-            st.caption("No events recorded.")
+        render_agent_panel(events)
 
     st.markdown("**Human Commander Controls** *(Approves recommendation only — manual gameplay required)*")
     hc1, hc2, hc3, hc4, hc5 = st.columns(5)

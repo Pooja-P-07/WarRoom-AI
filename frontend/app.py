@@ -7,7 +7,9 @@ from dotenv import load_dotenv
 
 from frontend.components.battle_view import render_battle_intelligence
 from frontend.components.player_view import render_player_intelligence
+from frontend.components.progression_view import render_village_progression
 from frontend.components.sidebar import render_sidebar
+from frontend.components.warroom_view import render_war_room_overview
 
 load_dotenv()
 BACKEND_URL = os.getenv("BACKEND_URL", "http://127.0.0.1:8000").rstrip("/")
@@ -101,84 +103,23 @@ st.markdown('<div class="war-accent">WARROOM AI · COMMAND INTERFACE</div>', uns
 st.title(active_page)
 
 if active_page == "War Room Overview":
-    col1, col2, col3, col4 = st.columns(4)
-    with col1:
-        st.metric("Backend API", "ONLINE" if health_data else "OFFLINE")
-    with col2:
-        db_state = health_data.get("database", "unknown").upper() if health_data else "DISCONNECTED"
-        st.metric("SQLite Database", db_state)
-    with col3:
-        table_count = len(status_data.get("database_tables", [])) if status_data else 0
-        st.metric("Initialized Tables", f"{table_count} / 9")
-    with col4:
-        mode = "DEMO" if (status_data and status_data.get("demo_mode")) else "CONFIGURED"
-        st.metric("Operation Mode", mode if status_data else "UNKNOWN")
-
-    st.divider()
-
-    left, right = st.columns([3, 2])
-    with left:
-        if profile_data:
-            perf = profile_data.get("performance_metrics", {})
-            st.markdown(
-                f"""
-                <div class="war-card">
-                    <div class="war-accent">Active Commander · {profile_data.get('data_source', 'sample_fixture')}</div>
-                    <h3 style="margin:0.35rem 0;">{profile_data.get('player_name')} ({profile_data.get('player_tag') or 'N/A'}) · TH{profile_data.get('town_hall_level')}</h3>
-                    <p style="color:#94a3b8; margin-bottom:0;">
-                        Attacks: <strong>{profile_data.get('attack_count', 0)}</strong> ·
-                        Avg Destruction: <strong>{perf.get('avg_destruction_pct', 0)}%</strong> ·
-                        3-Star Rate: <strong>{round(perf.get('three_star_rate', 0) * 100, 1)}%</strong> ·
-                        Preferred: <strong>{', '.join(profile_data.get('preferred_strategies', []))}</strong>
-                    </p>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-        elif profile_err:
-            st.warning(profile_err)
-
-        if history_data and history_data.get("attacks"):
-            st.subheader("Recent Attack History (Persisted)")
-            rows = [
-                {
-                    "Strategy": a["strategy_used"],
-                    "Enemy TH": f"TH{a['enemy_th_level']}",
-                    "Stars": a["stars"],
-                    "Destruction %": a["destruction_pct"],
-                    "Notes": a.get("outcome_notes") or "",
-                }
-                for a in history_data["attacks"][:5]
-            ]
-            st.dataframe(rows, width="stretch", hide_index=True)
-
-        if st.button("Refresh Backend Connection"):
-            st.rerun()
-
-    with right:
-        st.subheader("War Council Agents (Ready for Phase 4)")
-        for agent_name, role in [
-            ("Scout", "Threat & opportunity extraction"),
-            ("Strategist", "Army & entry proposal + revision"),
-            ("Critic", "Severity-ranked tactical objections"),
-            ("Chief Reviewer", "Final attack decision & risks"),
-        ]:
-            st.markdown(
-                f"""
-                <div class="war-card" style="padding:0.75rem 1rem;">
-                    <strong>{agent_name}</strong>
-                    <span class="war-ok" style="float:right;">STANDBY</span><br/>
-                    <span style="color:#94a3b8; font-size:0.85rem;">{role}</span>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+    render_war_room_overview(
+        BACKEND_URL,
+        DEFAULT_PLAYER_ID,
+        health_data,
+        status_data,
+        profile_data,
+        history_data,
+    )
 
 elif active_page == "Battle Intelligence":
     render_battle_intelligence(BACKEND_URL, status_data)
 
 elif active_page == "Player Intelligence":
     render_player_intelligence(BACKEND_URL, DEFAULT_PLAYER_ID)
+
+elif active_page == "Village Progression":
+    render_village_progression(BACKEND_URL, DEFAULT_PLAYER_ID)
 
 else:
     st.info(
