@@ -12,6 +12,8 @@ from backend.agents.scout import ScoutReport, run_scout
 from backend.agents.strategist import run_strategist_initial, run_strategist_revision
 from backend.config import get_settings
 from backend.database import repository as repo
+from backend.services.behaviour_service import compute_player_insights
+from backend.services.memory_service import retrieve_relevant_memory
 from shared.contracts import (
     AgentEvent,
     AttackProposal,
@@ -198,13 +200,20 @@ def execute_war_council(
 ) -> tuple[FinalAttackPlan, list[AgentEvent]]:
     """Run the LangGraph War Council and persist FinalAttackPlan + AgentEvents in SQLite."""
     session_id = f"sess_{uuid4().hex[:10]}"
-    memories = repo.list_memory_records(db, profile.player_id, limit=10)
-    memory_lessons = [m.lesson_summary for m in memories]
+    insights = compute_player_insights(db, profile.player_id)
+    relevant_memories = retrieve_relevant_memory(
+        db,
+        profile.player_id,
+        base=base,
+        preferred_strategy=preferred_strategy,
+        limit=5,
+    )
+    memory_lessons = [m["lesson_summary"] for m in relevant_memories]
 
     initial_state: WarCouncilState = {
         "session_id": session_id,
         "base": base,
-        "profile": profile,
+        "profile": insights.profile,
         "memory_lessons": memory_lessons,
         "army_capacity": army_capacity,
         "preferred_strategy": preferred_strategy,

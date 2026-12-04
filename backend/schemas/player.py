@@ -38,7 +38,20 @@ class PlayerHistoryResponse(BaseModel):
     attacks: list[AttackHistoryItem] = Field(default_factory=list)
 
 
+class MemoryLessonItem(BaseModel):
+    memory_id: str
+    strategy_name: str
+    base_tags: list[str] = Field(default_factory=list)
+    outcome_type: str
+    lesson_summary: str
+    warning_flag: Optional[str] = None
+
+
 class PlayerInsightsResponse(BaseModel):
     profile: PlayerProfile
+    recent_trend: str = "insufficient_data"
+    category_performance: dict[str, dict[str, float]] = Field(default_factory=dict)
     recent_lessons: list[str] = Field(default_factory=list)
+    memory_records: list[MemoryLessonItem] = Field(default_factory=list)
     recommended_strategies: list[str] = Field(default_factory=list)
+    data_quality_note: str = ""

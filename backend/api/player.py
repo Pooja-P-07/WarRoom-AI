@@ -8,8 +8,11 @@ from backend.database.connection import get_db
 from backend.schemas.player import (
     AttackHistoryItem,
     PlayerHistoryResponse,
+    PlayerInsightsResponse,
     RecordAttackRequest,
 )
+from backend.services.behaviour_service import compute_player_insights
+from backend.services.memory_service import record_attack_with_lesson
 from shared.contracts import PlayerProfile
 
 router = APIRouter(prefix="/api/player", tags=["Player"])
@@ -51,29 +54,28 @@ def get_player_history(player_id: str, limit: int = 50, db: Session = Depends(ge
     return PlayerHistoryResponse(player_id=player_id, total_count=len(items), attacks=items)
 
 
+@router.get("/{player_id}/insights", response_model=PlayerInsightsResponse)
+def get_player_insights(player_id: str, db: Session = Depends(get_db)) -> PlayerInsightsResponse:
+    """Compute and return evidence-backed behaviour insights and strategic memory."""
+    player = repo.get_player(db, player_id)
+    if player is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Player '{player_id}' not found")
+    return compute_player_insights(db, player_id)
+
+
 @router.post("/{player_id}/record-attack", response_model=AttackHistoryItem, status_code=status.HTTP_201_CREATED)
 def record_attack(
     player_id: str,
     payload: RecordAttackRequest,
     db: Session = Depends(get_db),
 ) -> AttackHistoryItem:
-    """Persist a new attack record and update player metrics."""
+    """Persist a new attack record, extract strategic memory lesson, and recompute insights."""
     player = repo.get_player(db, player_id)
     if player is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Player '{player_id}' not found")
 
-    atk = repo.create_attack(
-        db,
-        player_id=player_id,
-        enemy_th_level=payload.enemy_th_level,
-        strategy_used=payload.strategy_used,
-        army_composition=payload.army_composition,
-        destruction_pct=payload.destruction_pct,
-        stars=payload.stars,
-        base_tags=payload.base_tags,
-        outcome_notes=payload.outcome_notes,
-        base_analysis_id=payload.base_analysis_id,
-    )
+    atk = record_attack_with_lesson(db, player_id=player_id, payload=payload)
+    compute_player_insights(db, player_id)
     return AttackHistoryItem(
         attack_id=atk.id,
         player_id=atk.player_id,

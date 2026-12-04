@@ -6,6 +6,7 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from frontend.components.battle_view import render_battle_intelligence
+from frontend.components.player_view import render_player_intelligence
 from frontend.components.sidebar import render_sidebar
 
 load_dotenv()
@@ -177,55 +178,7 @@ elif active_page == "Battle Intelligence":
     render_battle_intelligence(BACKEND_URL, status_data)
 
 elif active_page == "Player Intelligence":
-    if profile_data:
-        perf = profile_data.get("performance_metrics", {})
-        c1, c2, c3, c4 = st.columns(4)
-        c1.metric("Total Attacks", perf.get("total_attacks", 0))
-        c2.metric("Avg Destruction", f"{perf.get('avg_destruction_pct', 0)}%")
-        c3.metric("Avg Stars", perf.get("avg_stars", 0))
-        c4.metric("Data Confidence", profile_data.get("confidence", "low").upper())
-
-        st.subheader("Strategy Breakdown")
-        strat_stats = perf.get("strategy_stats", {})
-        if strat_stats:
-            strat_rows = [
-                {
-                    "Strategy": k,
-                    "Attacks": int(v.get("count", 0)),
-                    "Avg Destruction %": v.get("avg_destruction_pct", 0.0),
-                    "3-Star Rate %": round(v.get("three_star_rate", 0.0) * 100, 1),
-                }
-                for k, v in strat_stats.items()
-            ]
-            st.dataframe(strat_rows, width="stretch", hide_index=True)
-
-        with st.expander("Record New Attack Outcome (Persists to SQLite)"):
-            with st.form("record_attack_form"):
-                col_a, col_b, col_c = st.columns(3)
-                strategy_used = col_a.text_input("Strategy Used", value="Queen Charge Hybrid")
-                enemy_th = col_b.number_input("Enemy TH Level", min_value=1, max_value=17, value=13)
-                stars = col_c.selectbox("Stars", options=[0, 1, 2, 3], index=2)
-                destruction_pct = st.slider("Destruction %", min_value=0.0, max_value=100.0, value=88.0, step=1.0)
-                outcome_notes = st.text_input("Execution Notes", value="Solid funnel, minor time pressure on cleanup.")
-                submitted = st.form_submit_button("Save Attack Record")
-                if submitted:
-                    created, err = post_backend_json(
-                        f"/api/player/{DEFAULT_PLAYER_ID}/record-attack",
-                        {
-                            "enemy_th_level": int(enemy_th),
-                            "strategy_used": strategy_used,
-                            "destruction_pct": float(destruction_pct),
-                            "stars": int(stars),
-                            "outcome_notes": outcome_notes,
-                        },
-                    )
-                    if created:
-                        st.success(f"Saved attack {created['attack_id']}!")
-                        st.rerun()
-                    else:
-                        st.error(err or "Failed to save attack")
-    else:
-        st.warning(profile_err or "Player profile unavailable.")
+    render_player_intelligence(BACKEND_URL, DEFAULT_PLAYER_ID)
 
 else:
     st.info(

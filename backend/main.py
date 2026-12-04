@@ -79,7 +79,7 @@ def system_status(db: Session = Depends(get_db)) -> SystemStatusResponse:
     active_sessions = db.query(AttackPlanRecord).count()
 
     return SystemStatusResponse(
-        phase="Phase 4 — Multi-Agent War Council",
+        phase="Phase 5 — Player Intelligence & Strategic Memory",
         demo_mode=settings.demo_mode,
         llm_configured=settings.llm_configured,
         coc_api_configured=settings.coc_api_configured,
