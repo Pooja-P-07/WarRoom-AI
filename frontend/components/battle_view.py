@@ -4,6 +4,7 @@ import httpx
 import streamlit as st
 
 from frontend.components.agent_panel import render_agent_panel
+from frontend.components.attack_map import render_attack_map
 from frontend.components.briefing import open_battle_companion_dialog
 
 
@@ -316,7 +317,12 @@ def render_battle_intelligence(backend_url: str, status_data: dict | None) -> No
         f"Mode: **{plan['source_mode'].upper()}**"
     )
 
-    tab_debate, tab_briefing, tab_events = st.tabs(["Agent Debate", "Final Attack Plan", "Live Agent Events"])
+    tab_blueprint, tab_debate, tab_briefing, tab_events = st.tabs(
+        ["Annotated Blueprint", "Agent Debate", "Final Attack Plan", "Live Agent Events"]
+    )
+
+    with tab_blueprint:
+        render_attack_map(backend_url, active_base_id, session_data["session_id"])
 
     with tab_debate:
         d1, d2, d3 = st.columns(3)

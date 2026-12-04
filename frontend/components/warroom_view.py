@@ -4,6 +4,7 @@ import httpx
 import streamlit as st
 
 from frontend.components.agent_panel import render_agent_panel
+from frontend.components.attack_map import render_attack_map
 from frontend.components.briefing import render_command_briefing
 
 
@@ -104,14 +105,8 @@ def render_war_room_overview(
         col_map, col_brief = st.columns([5, 6])
 
         with col_map:
-            st.subheader("Tactical Map Preview")
-            try:
-                with httpx.Client(timeout=4.0) as client:
-                    img_r = client.get(f"{backend_url}/api/battle/base/{base['base_id']}/preview")
-                    if img_r.status_code == 200:
-                        st.image(img_r.content, width="stretch", caption=f"Base `{base['base_id']}` · TH{base['town_hall_level']}")
-            except httpx.HTTPError:
-                st.caption("Preview unavailable.")
+            st.subheader("Annotated Attack Blueprint")
+            render_attack_map(backend_url, base["base_id"], active_session["session_id"])
 
             with st.expander("Debate Summary (Initial → Critic → Final)"):
                 st.markdown(f"**Initial:** {plan['initial_proposal']['strategy_name']} ({plan['initial_proposal']['entry_point']})")

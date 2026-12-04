@@ -81,7 +81,7 @@ def system_status(db: Session = Depends(get_db)) -> SystemStatusResponse:
     active_sessions = db.query(AttackPlanRecord).count()
 
     return SystemStatusResponse(
-        phase="Phase 7 — Live War Room Control Dashboard",
+        phase="Phase 8 — MVP Complete (All 8 Phases Integrated)",
         demo_mode=settings.demo_mode,
         llm_configured=settings.llm_configured,
         coc_api_configured=settings.coc_api_configured,
