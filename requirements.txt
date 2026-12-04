@@ -1,5 +1,5 @@
 # WARROOM AI — Python Dependencies
-# Phase 1-3: Foundation & Enemy Base Intelligence
+# Phase 1-4: Foundation, Vision & Multi-Agent War Council
 fastapi>=0.115.0
 uvicorn[standard]>=0.32.0
 pydantic>=2.9.0
@@ -10,10 +10,10 @@ httpx>=0.27.2
 pytest>=8.3.0
 pillow>=11.0.0
 opencv-python-headless>=4.10.0
+langgraph>=0.2.0
 
-# Phase 4+: Analytics & Multi-Agent (install when entering Phases 4-6)
+# Phase 5+: Analytics & Charts (install when entering Phases 5-6)
 # pandas>=2.2.3
 # numpy>=2.1.0
 # plotly>=5.24.0
-# langgraph>=0.2.0
 # openai>=1.50.0
